@@ -31,7 +31,6 @@ This tool checks URLs against the following rules:
 - **Language:** Python 3
 - **Libraries:**
   - `urllib.parse` (Standard Library)
-  - `json` (Standard Library)
   - `python-whois` (External library for domain age checks)
 
 ## 📦 Installation
@@ -40,3 +39,4 @@ This tool checks URLs against the following rules:
    ```bash
    git clone https://github.com/limpyf/phishing-checker.git
    cd phishing-checker
+   ```
