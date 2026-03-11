@@ -17,6 +17,16 @@ This tool checks URLs against the following rules:
 4.  **Suspicious TLDs:** Flags domains ending in high-risk extensions like `.xyz`, `.tk`, `.ga`, etc.
 5.  **Domain Age (WHOIS):** *Optional.* Checks if a domain was registered recently (e.g., < 30 days), which is a strong indicator of a phishing campaign.
 
+## 📸 Demo
+### Assessment: LOW
+![LOW](assets/low.png)
+
+###  Assessment: MEDIUM
+![MEDIUM](assets/medium.png)
+
+### Assessment: HIGH
+![HIGH](assets/high.png)
+
 ## 🛠️ Tech Stack
 - **Language:** Python 3
 - **Libraries:**

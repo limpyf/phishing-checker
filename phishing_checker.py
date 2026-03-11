@@ -78,7 +78,7 @@ class URLPhishingChecker:
             self.findings.append(f"INFO: WHOIS lookup failed ({str(e)}).")
 
     def calculate_risk_level(self):
-        if self.risk_score > 50:
+        if self.risk_score >= 50:
             self.risk_level = "HIGH"
         elif self.risk_score >= 20:
             self.risk_level = "MEDIUM"
