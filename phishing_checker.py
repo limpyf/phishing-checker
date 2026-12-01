@@ -1,7 +1,7 @@
 import urllib.parse
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 try:
     import whois
@@ -14,18 +14,19 @@ class URLPhishingChecker:
     def __init__(self, url):
         self.url = url
         self.parsed_url = urllib.parse.urlparse(url)
+        self.hostname = self.parsed_url.hostname or ""
         self.risk_score = 0
         self.findings = []
         self.risk_level = "Low"
 
     def check_ip_adress(self):
         ip_pattern = re.compile(r"^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$")
-        if ip_pattern.match(self.parsed_url.netloc):
+        if ip_pattern.match(self.hostname):
             self.risk_score += 30
             self.findings.append("CRITICAL: URL uses an IP address instead of a domain name.")
 
     def check_at_symbol(self):
-        if "@" in self.url:
+        if self.parsed_url.username is not None:
             self.risk_score += 20
             self.findings.append("HIGH: '@' symbol detected. This often hides the actual destination domain.")
 
@@ -36,10 +37,8 @@ class URLPhishingChecker:
 
     def check_suspicious_tld(self):
         suspicious_tlds = ['.xyz', '.top', '.work', '.click', '.link', '.gq', '.ml', '.cf', '.tk', '.ga']
-        domain = self.parsed_url.netloc.lower()
-
         for tld in suspicious_tlds:
-            if domain.endswith(tld):
+            if self.hostname.endswith(tld):
                 self.risk_score += 15
                 self.findings.append(f"MEDIUM: Suspicious TLD detected ({tld}).")
                 break
@@ -49,12 +48,9 @@ class URLPhishingChecker:
             return
 
         try:
-            domain = self.parsed_url.netloc
+            domain = self.hostname
             if domain.startswith("www."):
                 domain = domain[4:]
-
-            if ':' in domain:
-                domain = domain.split(':')[0]
 
             w = whois.whois(domain)
             creation_date = w.creation_date
@@ -63,7 +59,9 @@ class URLPhishingChecker:
                 creation_date = creation_date[0]
 
             if creation_date:
-                age_days = (datetime.now() - creation_date).days
+                if creation_date.tzinfo is None:
+                    creation_date = creation_date.replace(tzinfo=timezone.utc)
+                age_days = (datetime.now(timezone.utc) - creation_date).days
 
                 if age_days < 30:
                     self.risk_score += 30
@@ -75,9 +73,10 @@ class URLPhishingChecker:
                 self.findings.append("INFO: Could not retrieve creation date.")
 
         except Exception as e:
-            self.findings.append(f"INFO: WHOIS lookup failed ({str(e)}).")
+            self.findings.append(f"INFO: WHOIS lookup failed ({type(e).__name__}).")
 
     def calculate_risk_level(self):
+        self.risk_score = min(self.risk_score, 100)
         if self.risk_score >= 50:
             self.risk_level = "HIGH"
         elif self.risk_score >= 20:
@@ -101,7 +100,7 @@ class URLPhishingChecker:
         print("-" * 50)
 
         bar_length = 20
-        filled_length = int(bar_length * min(self.risk_score, 100) / 100)
+        filled_length = int(bar_length * self.risk_score / 100)
         bar = '█' * filled_length + '-' * (bar_length - filled_length)
 
         print(f"  Risk Score: {self.risk_score}/100")
@@ -126,7 +125,7 @@ def main():
 
     if not target_url.startswith(('http://', 'https://')):
         target_url = 'http://' + target_url
-    print(f"Note: Added 'http://' prefix to your input: {target_url}")
+        print(f"Note: Added 'http://' prefix to your input: {target_url}")
 
     checker = URLPhishingChecker(target_url)
     checker.analyze()

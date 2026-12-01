@@ -2,6 +2,8 @@
 
 A passive analysis tool designed to detect potential phishing URLs by analyzing string patterns and domain metadata without visiting the site. This project focuses on **InfoSec awareness** and **heuristic analysis**.
 
+This is the simple, rule-based version: a handful of transparent heuristics with fixed point values, easy to read and reason about. For a machine-learning approach to the same problem, see [phishing-url-detector](https://github.com/limpyf/phishing-url-detector).
+
 ## 🔍 Key Concepts
 - **Phishing Awareness:** Understanding how attackers manipulate URLs.
 - **URL Structure:** Analyzing schemes, netloc, and paths.
@@ -11,11 +13,24 @@ A passive analysis tool designed to detect potential phishing URLs by analyzing 
 ## 🚀 Features & Heuristics
 This tool checks URLs against the following rules:
 
-1.  **IP Address Usage:** Legitimate sites rarely use raw IP addresses.
-2.  **The '@' Symbol:** Often used to trick browsers into ignoring everything before the `@` (e.g., `http://google.com@evil.com`).
-3.  **URL Length:** Excessively long URLs are often used to hide malicious parameters or subdomains.
-4.  **Suspicious TLDs:** Flags domains ending in high-risk extensions like `.xyz`, `.tk`, `.ga`, etc.
-5.  **Domain Age (WHOIS):** *Optional.* Checks if a domain was registered recently (e.g., < 30 days), which is a strong indicator of a phishing campaign.
+| Rule | Condition | Points |
+|------|-----------|--------|
+| **IP address** | Hostname is a raw IPv4 address (legitimate sites rarely use one) | +30 |
+| **'@' symbol** | URL contains userinfo before the host, e.g. `http://google.com@evil.com` — the browser ignores everything before `@` | +20 |
+| **URL length** | Full URL is longer than 75 characters (often used to hide malicious paths or subdomains) | +10 |
+| **Suspicious TLD** | Hostname ends in `.xyz`, `.top`, `.work`, `.click`, `.link`, `.gq`, `.ml`, `.cf`, `.tk` or `.ga` | +15 |
+| **Domain age (WHOIS)** | Registered less than 30 days ago | +30 |
+| | Registered less than 90 days ago | +20 |
+
+The domain age check is *optional*: it runs only when `python-whois` is installed and the lookup succeeds.
+
+The total is capped at 100 and mapped to an assessment:
+
+| Score | Assessment |
+|-------|------------|
+| 0–19 | LOW |
+| 20–49 | MEDIUM |
+| 50–100 | HIGH |
 
 ## 📸 Demo
 ### Assessment: LOW
@@ -40,3 +55,25 @@ This tool checks URLs against the following rules:
    git clone https://github.com/limpyf/phishing-checker.git
    cd phishing-checker
    ```
+2. Install the dependency (optional — without it the domain age check is skipped):
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+## ▶️ Usage
+
+```bash
+python phishing_checker.py <url>
+```
+
+Examples:
+```bash
+python phishing_checker.py https://google.com
+python phishing_checker.py "http://google.com@192.168.0.1/login"
+```
+
+If the URL has no scheme, `http://` is added automatically.
+
+## 📄 License
+
+[MIT](LICENSE)
