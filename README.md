@@ -15,7 +15,7 @@ This tool checks URLs against the following rules:
 
 | Rule | Condition | Points |
 |------|-----------|--------|
-| **IP address** | Hostname is a raw IPv4 address (legitimate sites rarely use one) | +30 |
+| **IP address** | Hostname is a raw IP address (IPv4 or IPv6) | +30 |
 | **'@' symbol** | URL contains userinfo before the host, e.g. `http://google.com@evil.com` — the browser ignores everything before `@` | +20 |
 | **URL length** | Full URL is longer than 75 characters (often used to hide malicious paths or subdomains) | +10 |
 | **Suspicious TLD** | Hostname ends in `.xyz`, `.top`, `.work`, `.click`, `.link`, `.gq`, `.ml`, `.cf`, `.tk` or `.ga` | +15 |

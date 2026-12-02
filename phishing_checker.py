@@ -1,5 +1,5 @@
 import urllib.parse
-import re
+import ipaddress
 import sys
 from datetime import datetime, timezone
 
@@ -19,9 +19,15 @@ class URLPhishingChecker:
         self.findings = []
         self.risk_level = "Low"
 
-    def check_ip_adress(self):
-        ip_pattern = re.compile(r"^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$")
-        if ip_pattern.match(self.hostname):
+    def is_ip_host(self):
+        try:
+            ipaddress.ip_address(self.hostname)
+            return True
+        except ValueError:
+            return False
+
+    def check_ip_address(self):
+        if self.is_ip_host():
             self.risk_score += 30
             self.findings.append("CRITICAL: URL uses an IP address instead of a domain name.")
 
@@ -45,6 +51,9 @@ class URLPhishingChecker:
 
     def check_domain_age(self):
         if not HAS_WHOIS:
+            return
+
+        if self.is_ip_host():
             return
 
         try:
@@ -85,7 +94,7 @@ class URLPhishingChecker:
             self.risk_level = "LOW"
 
     def analyze(self):
-        self.check_ip_adress()
+        self.check_ip_address()
         self.check_at_symbol()
         self.check_url_length()
         self.check_suspicious_tld()
